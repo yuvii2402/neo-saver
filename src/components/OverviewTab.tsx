@@ -43,7 +43,8 @@ export function OverviewTab({
   const monthlyLimit = settings.monthlyBudget;
   const remaining = monthlyLimit - totalSpent;
   const daysLeft = getDaysRemainingInMonth(monthKey);
-  const dailySafeToSpend = daysLeft > 0 ? Math.max(0, remaining / daysLeft) : 0;
+  const dailySafeToSpend =
+    daysLeft > 0 && remaining > 0 ? Math.floor(remaining / daysLeft) : 0;
 
   const rawRatio = monthlyLimit > 0 ? totalSpent / monthlyLimit : 0;
   const clampedProgress = Math.min(1, Math.max(0, rawRatio));
@@ -261,11 +262,22 @@ export function OverviewTab({
             <p className="text-[11px] font-medium text-[#8E8E93] uppercase tracking-wide">
               Daily Safe-to-Spend
             </p>
-            <p className="text-[17px] font-bold tabular-nums text-[#059669] dark:text-[#30D158] mt-0.5">
+            <p
+              className={`text-[17px] font-bold tabular-nums mt-0.5 ${
+                remaining <= 0 && daysLeft > 0
+                  ? 'text-[#FF3B30] dark:text-[#FF453A]'
+                  : 'text-[#059669] dark:text-[#30D158]'
+              }`}
+            >
               {daysLeft > 0
-                ? `${formatCurrency(Math.round(dailySafeToSpend), settings.currency)}/d`
+                ? `${formatCurrency(dailySafeToSpend, settings.currency)}/d`
                 : 'Month ended'}
             </p>
+            {daysLeft > 0 && (
+              <p className="text-[11px] text-[#8E8E93] mt-0.5 tabular-nums">
+                {daysLeft} {daysLeft === 1 ? 'day' : 'days'} left
+              </p>
+            )}
           </div>
         </div>
       </section>
