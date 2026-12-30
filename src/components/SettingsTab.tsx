@@ -6,7 +6,6 @@ import {
   Moon,
   Plus,
   Share,
-  Sparkles,
   Sun,
   Trash2,
   X,
@@ -25,7 +24,6 @@ interface SettingsTabProps {
   onUpdateCategory: (id: string, patch: Partial<Omit<Category, 'id'>>) => void;
   onDeleteCategory: (id: string) => void;
   onExportCSV: () => void;
-  onLoadDemo: () => void;
   onResetAll: () => void;
 }
 
@@ -38,7 +36,6 @@ export function SettingsTab({
   onUpdateCategory,
   onDeleteCategory,
   onExportCSV,
-  onLoadDemo,
   onResetAll,
 }: SettingsTabProps) {
   const [showAddCat, setShowAddCat] = useState(false);
@@ -331,24 +328,6 @@ export function SettingsTab({
           Data & Backup
         </h2>
         <div className="bg-white dark:bg-[#1C1C1E] rounded-[20px] px-4 py-1 shadow-xs border border-black/[0.04] dark:border-white/[0.06] divide-y divide-black/[0.05] dark:divide-white/[0.07]">
-          <button
-            type="button"
-            id="load-demo-data-btn"
-            onClick={() => {
-              onLoadDemo();
-              flashFeedback('Demo data loaded');
-            }}
-            className="w-full min-h-[52px] flex items-center justify-between text-left"
-          >
-            <div className="flex items-center gap-3">
-              <Sparkles className="w-5 h-5 text-[#FF9500]" />
-              <span className="text-[15px] font-medium text-[#1C1C1E] dark:text-white">
-                Load Demo Data
-              </span>
-            </div>
-            <span className="text-[13px] text-[#8E8E93]">Sample month</span>
-          </button>
-
           <button
             type="button"
             id="export-csv-btn"

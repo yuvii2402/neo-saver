@@ -22,7 +22,6 @@ export function App() {
     updateCategory,
     deleteCategory,
     updateSettings,
-    loadDemoData,
     resetAllData,
     exportCSV,
   } = useExpenseStore();
@@ -67,7 +66,6 @@ export function App() {
             onEditExpense={openEditExpense}
             onViewAllTransactions={() => setActiveTab('transactions')}
             onViewBudgets={() => setActiveTab('budgets')}
-            onLoadDemo={loadDemoData}
           />
         )}
 
@@ -106,7 +104,6 @@ export function App() {
             onUpdateCategory={updateCategory}
             onDeleteCategory={deleteCategory}
             onExportCSV={exportCSV}
-            onLoadDemo={loadDemoData}
             onResetAll={resetAllData}
           />
         )}

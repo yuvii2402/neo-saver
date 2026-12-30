@@ -1,4 +1,4 @@
-import { AlertTriangle, ChevronLeft, ChevronRight, Plus, Sparkles, Wallet } from 'lucide-react';
+import { AlertTriangle, ChevronLeft, ChevronRight, Plus, Wallet } from 'lucide-react';
 import type { AppSettings, Category, Expense } from '../types/expense';
 import {
   formatCurrency,
@@ -20,7 +20,6 @@ interface OverviewTabProps {
   onEditExpense: (expense: Expense) => void;
   onViewAllTransactions: () => void;
   onViewBudgets: () => void;
-  onLoadDemo: () => void;
 }
 
 export function OverviewTab({
@@ -33,7 +32,6 @@ export function OverviewTab({
   onEditExpense,
   onViewAllTransactions,
   onViewBudgets,
-  onLoadDemo,
 }: OverviewTabProps) {
   const monthExpenses = expenses
     .filter((e) => getMonthKeyFromDate(e.date) === monthKey)
@@ -292,25 +290,16 @@ export function OverviewTab({
             Start tracking your spending
           </h2>
           <p className="text-[14px] text-[#8E8E93] mt-1 max-w-xs mx-auto">
-            Tap the + button to log an expense in seconds, or load sample data to explore charts and budget alerts.
+            Tap the + button to log an expense in seconds and track your monthly budget.
           </p>
-          <div className="mt-4 flex flex-col sm:flex-row gap-2.5 justify-center">
+          <div className="mt-4 flex justify-center">
             <button
               type="button"
               onClick={onOpenAdd}
-              className="min-h-[44px] px-5 rounded-[14px] bg-[#059669] dark:bg-[#30D158] text-white text-[14px] font-semibold inline-flex items-center justify-center gap-1.5 active:scale-95 transition-transform"
+              className="min-h-[44px] px-5 rounded-[14px] bg-[#059669] dark:bg-[#30D158] text-white dark:text-[#052E16] text-[14px] font-semibold inline-flex items-center justify-center gap-1.5 active:scale-95 transition-transform"
             >
               <Plus className="w-4 h-4" />
               Log First Expense
-            </button>
-            <button
-              type="button"
-              id="empty-load-demo-btn"
-              onClick={onLoadDemo}
-              className="min-h-[44px] px-5 rounded-[14px] bg-[#F2F2F7] dark:bg-[#2C2C2E] text-[#1C1C1E] dark:text-white text-[14px] font-semibold inline-flex items-center justify-center gap-1.5 active:scale-95 transition-transform"
-            >
-              <Sparkles className="w-4 h-4 text-[#FF9500]" />
-              Load Demo Data
             </button>
           </div>
         </section>
