@@ -1,7 +1,9 @@
 import { useState } from 'react';
 import {
   Check,
+  Copy,
   Download,
+  Mail,
   Monitor,
   Moon,
   Plus,
@@ -358,6 +360,44 @@ export function SettingsTab({
             <Trash2 className="w-5 h-5" />
             <span className="text-[15px] font-medium">Clear / Reset All Data</span>
           </button>
+        </div>
+      </section>
+
+      {/* Feedback */}
+      <section className="space-y-2">
+        <h2 className="text-[13px] font-semibold uppercase tracking-wide text-[#8E8E93] px-1">
+          Feedback
+        </h2>
+        <div className="bg-white dark:bg-[#1C1C1E] rounded-[20px] px-4 py-1 shadow-xs border border-black/[0.04] dark:border-white/[0.06]">
+          <div className="min-h-[58px] py-2 flex items-center justify-between gap-2">
+            <a
+              href="mailto:yuvrajranveer15@gmail.com?subject=Neo%20Saver%20Feedback"
+              id="contact-creator-link"
+              className="flex items-center gap-3 flex-1 min-w-0 text-left"
+            >
+              <Mail className="w-5 h-5 text-[#10B981] dark:text-[#30D158] shrink-0" />
+              <div className="min-w-0">
+                <p className="text-[15px] font-medium text-[#1C1C1E] dark:text-white">
+                  Contact Creator
+                </p>
+                <p className="text-[12px] text-[#8E8E93] truncate">
+                  yuvrajranveer15@gmail.com
+                </p>
+              </div>
+            </a>
+            <button
+              type="button"
+              id="copy-creator-email-btn"
+              onClick={() => {
+                navigator.clipboard?.writeText('yuvrajranveer15@gmail.com');
+                flashFeedback('Email copied');
+              }}
+              aria-label="Copy creator email"
+              className="min-w-[44px] min-h-[44px] rounded-xl flex items-center justify-center text-[#8E8E93] hover:text-[#10B981] dark:hover:text-[#30D158] transition-colors shrink-0"
+            >
+              <Copy className="w-4 h-4" />
+            </button>
+          </div>
         </div>
       </section>
 
