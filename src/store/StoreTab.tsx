@@ -38,6 +38,7 @@ export function StoreTab({ onLogExpense }: { onLogExpense: (name: string, price:
   const [receipt, setReceipt] = useState<Order | null>(null);
   const [product, setProduct] = useState<Item | null>(null);
   const [sort, setSort] = useState('featured');
+  const [limit, setLimit] = useState(24);
   const timer = useRef<number | undefined>(undefined);
   useEffect(() => () => window.clearTimeout(timer.current), []);
 
@@ -48,6 +49,7 @@ export function StoreTab({ onLogExpense }: { onLogExpense: (name: string, price:
   const items = [...sim.custom, ...CATALOG].filter(
     (i) => (filter === 'All' || i.category === filter) && i.name.toLowerCase().includes(query.trim().toLowerCase())
   ).sort((a, b) => (sort === 'low' ? a.price - b.price : sort === 'high' ? b.price - a.price : sort === 'rating' ? (b.rating ?? 0) - (a.rating ?? 0) : 0));
+  useEffect(() => setLimit(24), [filter, query, sort]);
   const deals = [...CATALOG].sort((a, b) => off(b) - off(a)).slice(0, 6);
 
   const applyCode = () => {
@@ -149,7 +151,7 @@ export function StoreTab({ onLogExpense }: { onLogExpense: (name: string, price:
           <button type="button" className={primary} onClick={() => setAdding(true)}>+ Add Custom Item</button>
           {items.length === 0 && <p className="text-center text-[#8E8E93] py-6">No items match. Add it as a custom item.</p>}
           <div className="grid grid-cols-2 gap-3">
-            {items.map((i: Item) => (
+            {items.slice(0, limit).map((i: Item) => (
               <article key={i.id} className={`${card} p-3 flex flex-col gap-1`}>
                 <button type="button" aria-label={`View ${i.name}`} onClick={() => setProduct(i)} className="h-28 rounded-[14px] bg-[#F2F2F7] dark:bg-[#2C2C2E] flex items-center justify-center text-[52px]">{i.emoji}</button>
                 <h3 className="text-[14px] font-semibold leading-snug break-words">{i.name}</h3>
@@ -162,6 +164,7 @@ export function StoreTab({ onLogExpense }: { onLogExpense: (name: string, price:
               </article>
             ))}
           </div>
+          {items.length > limit && <button type="button" className={`${card} w-full min-h-[48px] font-semibold`} onClick={() => setLimit(limit + 24)}>Show more ({items.length - limit} left)</button>}
         </>
       ) : (
         <>
@@ -224,6 +227,13 @@ export function StoreTab({ onLogExpense }: { onLogExpense: (name: string, price:
           <h3 className="text-[20px] font-bold break-words">{product.name}</h3>
           <p className="text-[14px] text-[#8E8E93]">{product.category}{product.rating ? `, rated ★ ${product.rating}` : ''}</p>
           <Price i={product} />
+          {product.description && (
+            <div className="space-y-1">
+              <h4 className="font-semibold">Description</h4>
+              <p className="text-[14px]">{product.name}. {product.description}</p>
+              <p className="text-[12px] text-[#8E8E93]">Sample listing. Price and rating are illustrative.</p>
+            </div>
+          )}
           {product.note && <p className="text-[14px] break-words">{product.note}</p>}
           <p className="text-[14px]">Free virtual delivery. No real money is charged.</p>
           <div className="flex gap-2">
