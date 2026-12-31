@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { Check, Minus, Plus, Search, ShoppingCart, Trash2 } from 'lucide-react';
 import { formatCurrency } from '../utils/format';
 import { CATALOG, EMOJI, STORE_CATEGORIES, type Item, type Order } from './catalog';
+import { Photo } from './Photo';
 import { Sheet } from './Sheet';
 import { useSimStore } from './useSimStore';
 
@@ -133,7 +134,7 @@ export function StoreTab({ onLogExpense }: { onLogExpense: (name: string, price:
                 <div className="flex gap-3 overflow-x-auto no-scrollbar">
                   {deals.map((i) => (
                     <button key={i.id} type="button" onClick={() => setProduct(i)} className="w-28 shrink-0 text-center">
-                      <span aria-hidden className="h-20 rounded-[14px] bg-[#F2F2F7] dark:bg-[#2C2C2E] flex items-center justify-center text-[40px]">{i.emoji}</span>
+                      <Photo item={i} className="w-full h-20 rounded-[14px] text-[40px]" />
                       <span className="block truncate text-[12px] mt-1">{i.name}</span>
                       <span className="block text-[13px] font-bold text-[#059669] dark:text-[#30D158]">{off(i)}% off</span>
                     </button>
@@ -153,7 +154,7 @@ export function StoreTab({ onLogExpense }: { onLogExpense: (name: string, price:
           <div className="grid grid-cols-2 gap-3">
             {items.slice(0, limit).map((i: Item) => (
               <article key={i.id} className={`${card} p-3 flex flex-col gap-1`}>
-                <button type="button" aria-label={`View ${i.name}`} onClick={() => setProduct(i)} className="h-28 rounded-[14px] bg-[#F2F2F7] dark:bg-[#2C2C2E] flex items-center justify-center text-[52px]">{i.emoji}</button>
+                <button type="button" aria-label={`View ${i.name}`} onClick={() => setProduct(i)} className="rounded-[14px]"><Photo item={i} className="w-full h-28 rounded-[14px] text-[52px]" /></button>
                 <h3 className="text-[14px] font-semibold leading-snug break-words">{i.name}</h3>
                 <p className="text-[12px] text-[#8E8E93] break-words">{i.custom ? i.note || 'Your temptation' : `★ ${i.rating}`}</p>
                 <div className="mt-auto"><Price i={i} /></div>
@@ -187,6 +188,13 @@ export function StoreTab({ onLogExpense }: { onLogExpense: (name: string, price:
         </>
       )}
 
+      {count > 0 && (
+        <button type="button" onClick={() => setCartOpen(true)} aria-label={`Open cart, ${count} items`} className="fixed right-5 sm:right-[calc(50%-210px)] bottom-[calc(84px+env(safe-area-inset-bottom,0px))] z-30 w-14 h-14 rounded-full bg-[#10B981] dark:bg-[#30D158] text-white dark:text-[#052E16] shadow-lg flex items-center justify-center active:scale-95 transition-transform animate-scale-in">
+          <ShoppingCart className="w-6 h-6" />
+          <span className="absolute -top-1 -right-1 min-w-6 h-6 px-1 rounded-full bg-[#FF3B30] text-white text-[12px] font-bold flex items-center justify-center">{count}</span>
+        </button>
+      )}
+
       {cartOpen && (
         <Sheet title="Your Cart" onClose={processing ? undefined : () => setCartOpen(false)}>
           {sim.cart.length === 0 ? <p className="py-8 text-center text-[#8E8E93]">Your cart is empty.</p> : processing ? (
@@ -216,6 +224,7 @@ export function StoreTab({ onLogExpense }: { onLogExpense: (name: string, price:
                 <p className="flex justify-between text-[20px] font-bold pt-1"><span>Grand Total</span><span>{inr(total)}</span></p>
               </div>
               <button type="button" className={primary} onClick={pay}>Pay with Unlimited Wallet</button>
+              <button type="button" className="w-full min-h-[44px] text-[14px] font-semibold text-[#FF3B30]" onClick={() => sim.cart.forEach((l) => sim.removeLine(l.id))}>Clear cart</button>
             </>
           )}
         </Sheet>
@@ -223,7 +232,7 @@ export function StoreTab({ onLogExpense }: { onLogExpense: (name: string, price:
 
       {product && (
         <Sheet title="Product details" onClose={() => setProduct(null)}>
-          <div aria-hidden className="h-52 rounded-[20px] bg-[#F2F2F7] dark:bg-[#2C2C2E] flex items-center justify-center text-[110px]">{product.emoji}</div>
+          <Photo item={product} className="w-full h-52 rounded-[20px] text-[110px]" credit />
           <h3 className="text-[20px] font-bold break-words">{product.name}</h3>
           <p className="text-[14px] text-[#8E8E93]">{product.category}{product.rating ? `, rated ★ ${product.rating}` : ''}</p>
           <Price i={product} />

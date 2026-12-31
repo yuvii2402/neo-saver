@@ -1,4 +1,4 @@
-export interface Item { id: string; name: string; price: number; category: string; emoji: string; rating?: number; note?: string; description?: string; custom?: boolean }
+export interface Item { id: string; name: string; price: number; category: string; emoji: string; rating?: number; note?: string; description?: string; photo?: string; variant?: number; custom?: boolean }
 export interface Line extends Item { qty: number }
 export interface Order { id: string; date: number; lines: Line[]; discount: number; total: number }
 
@@ -55,6 +55,9 @@ const groups: [number, string, string, [string, number][]][] = [
   [5, "💆", "Time to unwind.", [["Head massage", 499], ["Salon session", 999], ["Spa massage", 2499], ["Resort day pass", 2999], ["Luxury staycation", 8999]]],
   [5, "🎨", "Learn something for fun.", [["Pottery class", 999], ["Painting workshop", 799], ["Dance class", 1499], ["Cooking class", 1299], ["Photography walk", 699]]],
 ];
+// Photo search term for each group above, in the same order
+const PHOTOS = 'earphones|smartwatch|smartphone|power bank charger|laptop computer|loudspeaker|computer mouse keyboard|digital camera|sneakers shoes|t-shirt|jeans trousers|women dress India|jacket clothing|handbag backpack|sunglasses wristwatch|cosmetics|biryani|pizza|hamburger|samosa momo|masala dosa|cake dessert|coffee drink|snacks chocolate|game console|gamepad controller|gaming keyboard|headset headphones|gaming chair desk|gaming computer monitor|board game chess|collectible figurine|lamp light|indoor potted plant|picture frames wall|bedroom cushions|furniture shelf|scented candle vase|storage basket|kitchen appliance|beach India|hill station India|palace India|international landmark skyline|amusement park concert|paragliding rafting|spa massage|pottery painting class'.split('|');
+
 export const CATALOG: Item[] = groups
-  .flatMap(([c, emoji, description, list]) => list.map(([name, price]) => ({ name, price, emoji, description, category: STORE_CATEGORIES[c] })))
+  .flatMap(([c, emoji, description, list], g) => list.map(([name, price], variant) => ({ name, price, emoji, description, photo: PHOTOS[g], variant, category: STORE_CATEGORIES[c] })))
   .map((item, i) => ({ ...item, id: `p${i}`, rating: (38 + ((i * 7) % 12)) / 10 }));
