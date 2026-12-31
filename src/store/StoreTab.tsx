@@ -6,6 +6,17 @@ import { Sheet } from './Sheet';
 import { useSimStore } from './useSimStore';
 
 const inr = (n: number) => formatCurrency(n, 'INR');
+// Made-up list prices for the starter items, so deals look like a real shop
+const off = (i: Item) => (i.custom ? 0 : 10 + ((Number(i.id.slice(1)) * 7) % 35));
+const mrp = (i: Item) => Math.round(i.price / (1 - off(i) / 100));
+function Price({ i }: { i: Item }) {
+  return (
+    <p className="flex flex-wrap items-baseline gap-x-1.5 tabular-nums">
+      <strong className="text-[16px]">{inr(i.price)}</strong>
+      {off(i) > 0 && <><s className="text-[12px] text-[#8E8E93]">{inr(mrp(i))}</s><span className="text-[12px] font-semibold text-[#059669] dark:text-[#30D158]">{off(i)}% off</span></>}
+    </p>
+  );
+}
 const card = 'rounded-[20px] bg-white dark:bg-[#1C1C1E]';
 const field = 'w-full min-h-[48px] rounded-[14px] bg-[#F2F2F7] dark:bg-[#2C2C2E] px-4 text-[16px] focus:outline-none focus:ring-2 focus:ring-[#10B981]';
 const primary = 'w-full min-h-[52px] rounded-[16px] bg-[#10B981] dark:bg-[#30D158] text-white dark:text-[#052E16] font-semibold active:scale-[0.98] transition-transform';
@@ -25,6 +36,8 @@ export function StoreTab({ onLogExpense }: { onLogExpense: (name: string, price:
   const [codeMsg, setCodeMsg] = useState('');
   const [processing, setProcessing] = useState(false);
   const [receipt, setReceipt] = useState<Order | null>(null);
+  const [product, setProduct] = useState<Item | null>(null);
+  const [sort, setSort] = useState('featured');
   const timer = useRef<number | undefined>(undefined);
   useEffect(() => () => window.clearTimeout(timer.current), []);
 
@@ -34,7 +47,8 @@ export function StoreTab({ onLogExpense }: { onLogExpense: (name: string, price:
   const total = subtotal - discount;
   const items = [...sim.custom, ...CATALOG].filter(
     (i) => (filter === 'All' || i.category === filter) && i.name.toLowerCase().includes(query.trim().toLowerCase())
-  );
+  ).sort((a, b) => (sort === 'low' ? a.price - b.price : sort === 'high' ? b.price - a.price : sort === 'rating' ? (b.rating ?? 0) - (a.rating ?? 0) : 0));
+  const deals = [...CATALOG].sort((a, b) => off(b) - off(a)).slice(0, 6);
 
   const applyCode = () => {
     const ok = code.trim().toUpperCase() === 'GUILTFREE';
@@ -94,22 +108,53 @@ export function StoreTab({ onLogExpense }: { onLogExpense: (name: string, price:
 
       {view === 'shop' ? (
         <>
-          <label className={`${card} flex items-center gap-2 px-4`}>
+          <label className={`${card} sticky top-2 z-20 flex items-center gap-2 px-4 shadow-md`}>
             <Search className="w-4 h-4 text-[#8E8E93]" />
-            <input type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search the store" aria-label="Search the store" className="flex-1 min-h-[48px] bg-transparent text-[16px] focus:outline-none" />
+            <input type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search for products" aria-label="Search for products" className="flex-1 min-h-[48px] bg-transparent text-[16px] focus:outline-none" />
           </label>
-          <div className="flex gap-2 overflow-x-auto no-scrollbar">
-            {['All', ...STORE_CATEGORIES].map((c) => <button key={c} type="button" className={chip(filter === c)} onClick={() => setFilter(c)}>{c}</button>)}
+          <div className="flex gap-3 overflow-x-auto no-scrollbar">
+            {['All', ...STORE_CATEGORIES].map((c, n) => (
+              <button key={c} type="button" aria-pressed={filter === c} onClick={() => setFilter(c)} className="w-[68px] shrink-0 flex flex-col items-center gap-1">
+                <span aria-hidden className={`w-14 h-14 rounded-full flex items-center justify-center text-[26px] bg-white dark:bg-[#1C1C1E] ${filter === c ? 'ring-2 ring-[#10B981]' : ''}`}>{n === 0 ? '🛍️' : EMOJI[n - 1]}</span>
+                <span className="text-[11px] font-medium leading-tight text-center">{c.split(' & ')[0]}</span>
+              </button>
+            ))}
           </div>
+          {filter === 'All' && !query && (
+            <>
+              <div className="rounded-[20px] p-5 text-white bg-[linear-gradient(120deg,#4338CA,#DB2777)]">
+                <p className="text-[22px] font-bold">New Year’s Eve sale</p>
+                <p className="text-[14px]">Extra 10% off with code GUILTFREE</p>
+              </div>
+              <section className={`${card} p-3`}>
+                <h2 className="font-bold mb-2">Deals of the day</h2>
+                <div className="flex gap-3 overflow-x-auto no-scrollbar">
+                  {deals.map((i) => (
+                    <button key={i.id} type="button" onClick={() => setProduct(i)} className="w-28 shrink-0 text-center">
+                      <span aria-hidden className="h-20 rounded-[14px] bg-[#F2F2F7] dark:bg-[#2C2C2E] flex items-center justify-center text-[40px]">{i.emoji}</span>
+                      <span className="block truncate text-[12px] mt-1">{i.name}</span>
+                      <span className="block text-[13px] font-bold text-[#059669] dark:text-[#30D158]">{off(i)}% off</span>
+                    </button>
+                  ))}
+                </div>
+              </section>
+            </>
+          )}
+          <select value={sort} onChange={(e) => setSort(e.target.value)} aria-label="Sort products" className={`${card} w-full min-h-[44px] px-4 text-[14px]`}>
+            <option value="featured">Sort: Featured</option>
+            <option value="low">Price: low to high</option>
+            <option value="high">Price: high to low</option>
+            <option value="rating">Top rated</option>
+          </select>
           <button type="button" className={primary} onClick={() => setAdding(true)}>+ Add Custom Item</button>
           {items.length === 0 && <p className="text-center text-[#8E8E93] py-6">No items match. Add it as a custom item.</p>}
           <div className="grid grid-cols-2 gap-3">
             {items.map((i: Item) => (
               <article key={i.id} className={`${card} p-3 flex flex-col gap-1`}>
-                <div aria-hidden className="h-24 rounded-[14px] bg-[#F2F2F7] dark:bg-[#2C2C2E] flex items-center justify-center text-[48px]">{i.emoji}</div>
+                <button type="button" aria-label={`View ${i.name}`} onClick={() => setProduct(i)} className="h-28 rounded-[14px] bg-[#F2F2F7] dark:bg-[#2C2C2E] flex items-center justify-center text-[52px]">{i.emoji}</button>
                 <h3 className="text-[14px] font-semibold leading-snug break-words">{i.name}</h3>
                 <p className="text-[12px] text-[#8E8E93] break-words">{i.custom ? i.note || 'Your temptation' : `★ ${i.rating}`}</p>
-                <p className="mt-auto text-[16px] font-bold tabular-nums">{inr(i.price)}</p>
+                <div className="mt-auto"><Price i={i} /></div>
                 <div className="flex gap-2">
                   <button type="button" onClick={() => sim.changeQty(i, 1)} className="flex-1 min-h-[44px] rounded-[12px] bg-[#10B981]/15 text-[#059669] dark:text-[#30D158] text-[14px] font-semibold active:scale-95 transition-transform">Add to cart</button>
                   {i.custom && <button type="button" aria-label={`Delete ${i.name}`} className={square} onClick={() => sim.deleteCustom(i.id)}><Trash2 className="w-4 h-4" /></button>}
@@ -170,6 +215,21 @@ export function StoreTab({ onLogExpense }: { onLogExpense: (name: string, price:
               <button type="button" className={primary} onClick={pay}>Pay with Unlimited Wallet</button>
             </>
           )}
+        </Sheet>
+      )}
+
+      {product && (
+        <Sheet title="Product details" onClose={() => setProduct(null)}>
+          <div aria-hidden className="h-52 rounded-[20px] bg-[#F2F2F7] dark:bg-[#2C2C2E] flex items-center justify-center text-[110px]">{product.emoji}</div>
+          <h3 className="text-[20px] font-bold break-words">{product.name}</h3>
+          <p className="text-[14px] text-[#8E8E93]">{product.category}{product.rating ? `, rated ★ ${product.rating}` : ''}</p>
+          <Price i={product} />
+          {product.note && <p className="text-[14px] break-words">{product.note}</p>}
+          <p className="text-[14px]">Free virtual delivery. No real money is charged.</p>
+          <div className="flex gap-2">
+            <button type="button" className="flex-1 min-h-[52px] rounded-[16px] bg-[#F2F2F7] dark:bg-[#2C2C2E] font-semibold" onClick={() => { sim.changeQty(product, 1); setProduct(null); }}>Add to cart</button>
+            <button type="button" className={`${primary} flex-1`} onClick={() => { if (!sim.cart.some((l) => l.id === product.id)) sim.changeQty(product, 1); setProduct(null); setCartOpen(true); }}>Buy now</button>
+          </div>
         </Sheet>
       )}
 
