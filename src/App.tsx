@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { Plus } from 'lucide-react';
+import { BackupCard } from './components/BackupCard';
 import { BottomTabBar } from './components/BottomTabBar';
 import { BudgetsTab } from './components/BudgetsTab';
 import { ExpenseSheet } from './components/ExpenseSheet';
@@ -32,7 +33,7 @@ export function App() {
   const [sheetOpen, setSheetOpen] = useState(false);
   const [editingExpense, setEditingExpense] = useState<Expense | null>(null);
 
-  const [prefill, setPrefill] = useState<{ amount: string; note: string } | null>(null);
+  const [prefill, setPrefill] = useState<{ amount: string; note: string; onSaved: () => void } | null>(null);
 
   const openQuickAdd = () => {
     setPrefill(null);
@@ -40,11 +41,12 @@ export function App() {
     setSheetOpen(true);
   };
 
-  const logFromStore = (name: string, price: number) => {
+  const logFromStore = (name: string, price: number, onSaved: () => void) => {
     // Store prices are in rupees, so only fill the amount when the tracker uses INR
     setPrefill({
       amount: settings.currency === 'INR' ? String(Math.round(price * 100) / 100) : '',
       note: name.slice(0, 60),
+      onSaved,
     });
     setEditingExpense(null);
     setSheetOpen(true);
@@ -63,6 +65,7 @@ export function App() {
       updateExpense(existingId, data);
     } else {
       addExpense(data);
+      prefill?.onSaved();
     }
   };
 
@@ -108,9 +111,13 @@ export function App() {
           />
         )}
 
-        {activeTab === 'store' && <StoreTab onLogExpense={logFromStore} />}
+        {activeTab === 'store' && <StoreTab
+            monthlyBudget={settings.currency === 'INR' ? settings.monthlyBudget : 0}
+            onLogExpense={logFromStore}
+          />}
 
         {activeTab === 'settings' && (
+          <>
           <SettingsTab
             settings={settings}
             categories={categories}
@@ -122,6 +129,8 @@ export function App() {
             onExportCSV={exportCSV}
             onResetAll={resetAllData}
           />
+            <BackupCard />
+          </>
         )}
       </main>
 

@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { Check, Minus, Plus, Search, ShoppingCart, Trash2 } from 'lucide-react';
 import { formatCurrency } from '../utils/format';
 import { CATALOG, EMOJI, STORE_CATEGORIES, type Item, type Order } from './catalog';
+import { Insights } from './Insights';
 import { Photo } from './Photo';
 import { Sheet } from './Sheet';
 import { useSimStore } from './useSimStore';
@@ -25,9 +26,11 @@ const link = 'min-h-[44px] px-3 text-[14px] font-semibold text-[#059669] dark:te
 const square = 'w-11 h-11 shrink-0 flex items-center justify-center rounded-full bg-[#F2F2F7] dark:bg-[#2C2C2E]';
 const chip = (on: boolean) => `shrink-0 min-h-[44px] px-4 rounded-full text-[14px] font-semibold ${on ? 'bg-[#1C1C1E] text-white dark:bg-white dark:text-black' : 'bg-white dark:bg-[#1C1C1E]'}`;
 
-export function StoreTab({ onLogExpense }: { onLogExpense: (name: string, price: number) => void }) {
+type Props = { monthlyBudget: number; onLogExpense: (name: string, price: number, onSaved: () => void) => void };
+
+export function StoreTab({ monthlyBudget, onLogExpense }: Props) {
   const sim = useSimStore();
-  const [view, setView] = useState<'shop' | 'orders'>('shop');
+  const [view, setView] = useState<'shop' | 'wait' | 'orders'>('shop');
   const [filter, setFilter] = useState('All');
   const [query, setQuery] = useState('');
   const [cartOpen, setCartOpen] = useState(false);
@@ -77,7 +80,7 @@ export function StoreTab({ onLogExpense }: { onLogExpense: (name: string, price:
     setAdding(false); setFilter('All'); setQuery(''); setView('shop');
   };
   const logButtons = (o: Order, after?: () => void) => o.lines.map((l) => (
-    <button key={l.id} type="button" className={`${link} w-full text-left`} onClick={() => { after?.(); onLogExpense(l.name, l.price * l.qty * (o.total / (o.total + o.discount))); }}>
+    <button key={l.id} type="button" className={`${link} w-full text-left`} onClick={() => { after?.(); onLogExpense(l.name, l.price * l.qty * (o.total / (o.total + o.discount)), sim.recordBought); }}>
       Actually bought {o.lines.length > 1 ? l.name : 'this'}? Log to real expenses
     </button>
   ));
@@ -99,7 +102,7 @@ export function StoreTab({ onLogExpense }: { onLogExpense: (name: string, price:
         <div className="flex justify-between text-[14px] font-medium text-white/80"><span>Unlimited Wallet</span><span className="w-10 h-7 rounded-md bg-[linear-gradient(135deg,#f5e3a8,#a8842c,#ecd58e)]" /></div>
         <p className="text-[46px] font-semibold leading-none">₹ ∞ <span className="text-[14px] font-medium text-white/70">Unlimited</span></p>
         <div className="text-[13px] text-white/80">
-          <p>Money Saved by Simulating: <strong className="text-white tabular-nums">{inr(sim.saved)}</strong></p>
+          <p>Money spent till now: <strong className="text-white tabular-nums">{inr(sim.saved)}</strong></p>
           <p>Virtual orders placed: {sim.orders.length}</p>
         </div>
       </section>
@@ -107,9 +110,10 @@ export function StoreTab({ onLogExpense }: { onLogExpense: (name: string, price:
       <div className="flex gap-2">
         <button type="button" className={chip(view === 'shop')} onClick={() => setView('shop')}>Shop</button>
         <button type="button" className={chip(view === 'orders')} onClick={() => setView('orders')}>Orders</button>
+        <button type="button" className={chip(view === 'wait')} onClick={() => setView('wait')}>Wait-list{sim.waiting.length > 0 ? ` (${sim.waiting.length})` : ''}</button>
       </div>
 
-      {view === 'shop' ? (
+      {view === 'wait' ? <Insights sim={sim} onLog={onLogExpense} /> : view === 'shop' ? (
         <>
           <label className={`${card} sticky top-2 z-20 flex items-center gap-2 px-4 shadow-md`}>
             <Search className="w-4 h-4 text-[#8E8E93]" />
@@ -182,8 +186,8 @@ export function StoreTab({ onLogExpense }: { onLogExpense: (name: string, price:
             </article>
           ))}
           <div className="flex justify-center gap-2">
-            {sim.orders.length > 0 && <button type="button" className={link} onClick={() => window.confirm('Clear all virtual order history? Your saved total stays.') && sim.clearHistory()}>Clear history</button>}
-            {sim.saved > 0 && <button type="button" className={link} onClick={() => window.confirm('Reset Money Saved to ₹0?') && sim.resetSaved()}>Reset saved counter</button>}
+            {sim.orders.length > 0 && <button type="button" className={link} onClick={() => window.confirm('Clear all virtual order history? Your spent total stays.') && sim.clearHistory()}>Clear history</button>}
+            {sim.saved > 0 && <button type="button" className={link} onClick={() => window.confirm('Reset money spent to ₹0?') && sim.resetSaved()}>Reset spent counter</button>}
           </div>
         </>
       )}
@@ -236,6 +240,8 @@ export function StoreTab({ onLogExpense }: { onLogExpense: (name: string, price:
           <h3 className="text-[20px] font-bold break-words">{product.name}</h3>
           <p className="text-[14px] text-[#8E8E93]">{product.category}{product.rating ? `, rated ★ ${product.rating}` : ''}</p>
           <Price i={product} />
+          {monthlyBudget > 0 && <p className="rounded-[14px] bg-[#FF9500]/15 px-3 py-2 text-[14px] font-medium">This is {((product.price / monthlyBudget) * 100).toFixed(1)}% of your monthly budget of {inr(monthlyBudget)}.</p>}
+          <button type="button" className={`${link} w-full`} onClick={() => { sim.wait(product); setProduct(null); setView('wait'); }}>Wait 48 hours</button>
           {product.description && (
             <div className="space-y-1">
               <h4 className="font-semibold">Description</h4>
@@ -273,8 +279,8 @@ export function StoreTab({ onLogExpense }: { onLogExpense: (name: string, price:
           <p className="text-center font-semibold">Order #{receipt.id}</p>
           {receipt.lines.map((l) => <p key={l.id} className="flex justify-between gap-3 text-[14px]"><span>{l.emoji} {l.name} × {l.qty}</span><span>{inr(l.price * l.qty)}</span></p>)}
           <p className="flex justify-between font-bold"><span>Paid virtually</span><span>{inr(receipt.total)}</span></p>
-          <p className="text-center text-[14px] text-[#8E8E93]">Estimated delivery: Never — You saved this money!</p>
-          <p className="text-center">Total Money Saved<br /><strong className="text-[28px] text-[#059669] dark:text-[#30D158]">{inr(sim.saved)}</strong></p>
+          <p className="text-center text-[14px] text-[#8E8E93]">Estimated delivery: Never, this was a virtual order</p>
+          <p className="text-center">Money spent till now<br /><strong className="text-[28px] text-[#059669] dark:text-[#30D158]">{inr(sim.saved)}</strong></p>
           <button type="button" className={primary} onClick={() => setReceipt(null)}>Done</button>
           {logButtons(receipt, () => setReceipt(null))}
         </Sheet>

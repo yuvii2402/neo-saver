@@ -9,7 +9,13 @@ function usePersisted<T>(key: string, fallback: T) {
   return [value, setValue] as const;
 }
 
+export interface Waiting { id: string; item: Item; added: number; until: number }
+export interface Goal { name: string; target: number; progress: number }
+
 export function useSimStore() {
+  const [waiting, setWaiting] = usePersisted<Waiting[]>('sim_wishlist', []);
+  const [goal, setGoal] = usePersisted<Goal>('sim_goal', { name: '', target: 0, progress: 0 });
+  const [bought, setBought] = usePersisted<number[]>('sim_bought', []);
   const [cart, setCart] = usePersisted<Line[]>('sim_cart', []);
   const [orders, setOrders] = usePersisted<Order[]>('sim_orders', []);
   const [custom, setCustom] = usePersisted<Item[]>('sim_custom_items', []);
@@ -34,7 +40,21 @@ export function useSimStore() {
     setSaved((s) => Math.max(0, s - order.total));
   };
 
+  const dropWait = (id: string) => setWaiting((w) => w.filter((x) => x.id !== id));
+  // Passing an existing id restarts that entry's 48 hours
+  const wait = (item: Item, id?: string) =>
+    setWaiting((w) => [
+      { id: id ?? `w${Date.now()}`, item, added: Date.now(), until: Date.now() + 48 * 3600000 },
+      ...w.filter((x) => x.id !== id && x.item.id !== item.id),
+    ]);
+  const skip = (entry: Waiting) => {
+    setGoal((g) => ({ ...g, progress: g.progress + entry.item.price }));
+    dropWait(entry.id);
+  };
+
   return {
+    waiting, goal, bought, setGoal, wait, skip, dropWait,
+    recordBought: () => setBought((b) => [...b, Date.now()]),
     cart, orders, custom, saved, changeQty, removeLine, placeOrder, deleteOrder,
     addCustom: (item: Item) => setCustom((c) => [item, ...c]),
     deleteCustom: (id: string) => { setCustom((c) => c.filter((i) => i.id !== id)); removeLine(id); },
