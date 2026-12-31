@@ -1,0 +1,24 @@
+{
+  "name": "Neo Saver — Monthly Expense Tracker",
+  "short_name": "Neo Saver",
+  "description": "Clean, iOS-inspired monthly expense tracker and budget manager.",
+  "start_url": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#F2F2F7",
+  "theme_color": "#10B981",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./apple-touch-icon.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}

@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <defs>
+    <linearGradient id="neoBg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#34C759"/>
+      <stop offset="100%" stop-color="#059669"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="112" fill="url(#neoBg)"/>
+  <rect x="76" y="146" width="360" height="220" rx="34" fill="#FFFFFF" fill-opacity="0.18"/>
+  <rect x="76" y="160" width="360" height="206" rx="30" fill="#FFFFFF"/>
+  <rect x="96" y="180" width="320" height="166" rx="20" fill="none" stroke="#10B981" stroke-width="8" stroke-opacity="0.35"/>
+  <text x="140" y="232" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="44" font-weight="800" fill="#059669">$</text>
+  <text x="344" y="318" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="44" font-weight="800" fill="#059669">$</text>
+  <circle cx="256" cy="263" r="64" fill="#ECFDF5" stroke="#10B981" stroke-width="6"/>
+  <text x="256" y="276" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="38" font-weight="900" letter-spacing="2" fill="#047857">NEO</text>
+</svg>
