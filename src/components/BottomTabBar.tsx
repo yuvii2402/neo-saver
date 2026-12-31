@@ -1,4 +1,4 @@
-import { LayoutGrid, ListOrdered, PieChart, Settings } from 'lucide-react';
+import { LayoutGrid, ListOrdered, PieChart, Settings, ShoppingBag } from 'lucide-react';
 import type { TabId } from '../types/expense';
 
 interface BottomTabBarProps {
@@ -10,6 +10,7 @@ const TABS: { id: TabId; label: string; icon: typeof LayoutGrid }[] = [
   { id: 'overview', label: 'Overview', icon: LayoutGrid },
   { id: 'transactions', label: 'Transactions', icon: ListOrdered },
   { id: 'budgets', label: 'Budgets', icon: PieChart },
+  { id: 'store', label: 'Store', icon: ShoppingBag },
   { id: 'settings', label: 'Settings', icon: Settings },
 ];
 
@@ -28,7 +29,7 @@ export function BottomTabBar({ activeTab, onSelectTab }: BottomTabBarProps) {
               type="button"
               id={`tab-${id}`}
               onClick={() => onSelectTab(id)}
-              className={`min-w-[64px] min-h-[48px] flex flex-col items-center justify-center gap-0.5 rounded-xl px-3 py-1 transition-colors active:scale-95 ${
+              className={`flex-1 min-w-0 min-h-[48px] flex flex-col items-center justify-center gap-0.5 rounded-xl px-0.5 py-1 transition-colors active:scale-95 ${
                 isActive
                   ? 'text-[#059669] dark:text-[#30D158]'
                   : 'text-[#8E8E93] dark:text-[#8E8E93] hover:text-[#1C1C1E] dark:hover:text-white'

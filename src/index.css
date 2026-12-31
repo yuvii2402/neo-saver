@@ -75,3 +75,10 @@
   -ms-overflow-style: none;
   scrollbar-width: none;
 }
+
+/* Store checkout */
+@keyframes pop { 0% { transform: scale(0); } 70% { transform: scale(1.15); } 100% { transform: scale(1); } }
+.animate-pop { animation: pop 0.45s ease-out both; }
+@keyframes confetti { from { transform: translateY(0) rotate(0); opacity: 1; } to { transform: translateY(420px) rotate(540deg); opacity: 0; } }
+.confetti { position: absolute; width: 8px; height: 12px; opacity: 0; animation: confetti 1.6s ease-in forwards; }
+@media (prefers-reduced-motion: reduce) { .confetti { display: none; } .animate-pop { animation: none; } }

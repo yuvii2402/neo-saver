@@ -4,7 +4,7 @@ export type CurrencyCode = 'INR' | 'USD' | 'EUR' | 'GBP';
 
 export type ThemeMode = 'system' | 'light' | 'dark';
 
-export type TabId = 'overview' | 'transactions' | 'budgets' | 'settings';
+export type TabId = 'overview' | 'transactions' | 'budgets' | 'store' | 'settings';
 
 export interface Category {
   id: string;

@@ -5,6 +5,7 @@ import { BudgetsTab } from './components/BudgetsTab';
 import { ExpenseSheet } from './components/ExpenseSheet';
 import { OverviewTab } from './components/OverviewTab';
 import { SettingsTab } from './components/SettingsTab';
+import { StoreTab } from './store/StoreTab';
 import { TransactionsTab } from './components/TransactionsTab';
 import { useExpenseStore } from './hooks/useExpenseStore';
 import type { Expense, TabId } from './types/expense';
@@ -31,7 +32,20 @@ export function App() {
   const [sheetOpen, setSheetOpen] = useState(false);
   const [editingExpense, setEditingExpense] = useState<Expense | null>(null);
 
+  const [prefill, setPrefill] = useState<{ amount: string; note: string } | null>(null);
+
   const openQuickAdd = () => {
+    setPrefill(null);
+    setEditingExpense(null);
+    setSheetOpen(true);
+  };
+
+  const logFromStore = (name: string, price: number) => {
+    // Store prices are in rupees, so only fill the amount when the tracker uses INR
+    setPrefill({
+      amount: settings.currency === 'INR' ? String(Math.round(price * 100) / 100) : '',
+      note: name.slice(0, 60),
+    });
     setEditingExpense(null);
     setSheetOpen(true);
   };
@@ -94,6 +108,8 @@ export function App() {
           />
         )}
 
+        {activeTab === 'store' && <StoreTab onLogExpense={logFromStore} />}
+
         {activeTab === 'settings' && (
           <SettingsTab
             settings={settings}
@@ -110,6 +126,7 @@ export function App() {
       </main>
 
       {/* Floating Quick Add (+) Button */}
+      {activeTab !== 'store' && (
       <button
         type="button"
         id="quick-add-fab"
@@ -120,6 +137,7 @@ export function App() {
       >
         <Plus className="w-7 h-7 stroke-[2.5]" />
       </button>
+      )}
 
       <BottomTabBar activeTab={activeTab} onSelectTab={setActiveTab} />
 
@@ -128,6 +146,7 @@ export function App() {
         editingExpense={editingExpense}
         categories={categories}
         currency={settings.currency}
+        prefill={prefill}
         onClose={() => setSheetOpen(false)}
         onSave={handleSaveExpense}
         onDelete={deleteExpense}

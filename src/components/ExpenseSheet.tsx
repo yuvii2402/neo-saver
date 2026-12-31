@@ -9,6 +9,7 @@ interface ExpenseSheetProps {
   editingExpense: Expense | null;
   categories: Category[];
   currency: CurrencyCode;
+  prefill?: { amount: string; note: string } | null;
   onClose: () => void;
   onSave: (data: Omit<Expense, 'id' | 'createdAt'>, existingId?: string) => void;
   onDelete: (id: string) => void;
@@ -21,6 +22,7 @@ export function ExpenseSheet({
   editingExpense,
   categories,
   currency,
+  prefill,
   onClose,
   onSave,
   onDelete,
@@ -43,9 +45,11 @@ export function ExpenseSheet({
       setDate(editingExpense.date);
       setPaymentMethod(editingExpense.paymentMethod);
     } else {
-      setAmountStr('');
-      setCategoryId(categories[0]?.id ?? 'food');
-      setNote('');
+      setAmountStr(prefill?.amount ?? '');
+      setCategoryId(
+        (prefill && categories.find((c) => c.id === 'shopping')?.id) || (categories[0]?.id ?? 'food')
+      );
+      setNote(prefill?.note ?? '');
       setDate(getTodayISO());
       setPaymentMethod('UPI');
     }
@@ -60,7 +64,7 @@ export function ExpenseSheet({
       clearTimeout(timer);
       document.body.style.overflow = prevOverflow;
     };
-  }, [isOpen, editingExpense, categories]);
+  }, [isOpen, editingExpense, categories, prefill]);
 
   if (!isOpen) return null;
 
