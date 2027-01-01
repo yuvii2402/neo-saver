@@ -19,6 +19,17 @@ function Price({ i }: { i: Item }) {
     </p>
   );
 }
+const STAGES: [string, number][] = [['Placed', 0], ['Packed', 2], ['Shipped', 10], ['Out for delivery', 30]];
+// Pretend tracking, based on minutes since the order
+function Tracking({ date }: { date: number }) {
+  const mins = (Date.now() - date) / 60000;
+  return (
+    <ol className="my-2 space-y-1 text-[13px]">
+      {STAGES.map(([name, after]) => <li key={name} className={mins >= after ? 'font-semibold text-[#059669] dark:text-[#30D158]' : 'text-[#8E8E93]'}>{mins >= after ? '●' : '○'} {name}</li>)}
+      {mins >= 60 && <li className="font-semibold">Never arriving, it was virtual</li>}
+    </ol>
+  );
+}
 const card = 'rounded-[20px] bg-white dark:bg-[#1C1C1E]';
 const field = 'w-full min-h-[48px] rounded-[14px] bg-[#F2F2F7] dark:bg-[#2C2C2E] px-4 text-[16px] focus:outline-none focus:ring-2 focus:ring-[#10B981]';
 const primary = 'w-full min-h-[52px] rounded-[16px] bg-[#10B981] dark:bg-[#30D158] text-white dark:text-[#052E16] font-semibold active:scale-[0.98] transition-transform';
@@ -43,6 +54,12 @@ export function StoreTab({ monthlyBudget, onLogExpense }: Props) {
   const [product, setProduct] = useState<Item | null>(null);
   const [sort, setSort] = useState('featured');
   const [limit, setLimit] = useState(24);
+  const [address, setAddress] = useState<{ text: string }>(() => {
+    try { return { text: String(JSON.parse(localStorage.getItem('sim_address') ?? '{}').text ?? '') }; } catch { return { text: '' }; }
+  });
+  useEffect(() => { try { localStorage.setItem('sim_address', JSON.stringify(address)); } catch { /* quota */ } }, [address]);
+  const [, setTick] = useState(0);
+  useEffect(() => { const t = window.setInterval(() => setTick((n) => n + 1), 30000); return () => window.clearInterval(t); }, []);
   const timer = useRef<number | undefined>(undefined);
   useEffect(() => () => window.clearTimeout(timer.current), []);
 
@@ -97,15 +114,6 @@ export function StoreTab({ monthlyBudget, onLogExpense }: Props) {
           {count > 0 && <span className="absolute -top-1 -right-1 min-w-5 h-5 px-1 rounded-full bg-[#FF3B30] text-white text-[12px] font-bold flex items-center justify-center">{count}</span>}
         </button>
       </header>
-
-      <section aria-label="Unlimited wallet" className="aspect-[1.7] rounded-[22px] p-5 flex flex-col justify-between text-white shadow-xl ring-1 ring-white/15 bg-[linear-gradient(125deg,#0a0a0c_0%,#2b2b30_35%,#66666e_48%,#232327_60%,#050506_100%)]">
-        <div className="flex justify-between text-[14px] font-medium text-white/80"><span>Unlimited Wallet</span><span className="w-10 h-7 rounded-md bg-[linear-gradient(135deg,#f5e3a8,#a8842c,#ecd58e)]" /></div>
-        <p className="text-[46px] font-semibold leading-none">₹ ∞ <span className="text-[14px] font-medium text-white/70">Unlimited</span></p>
-        <div className="text-[13px] text-white/80">
-          <p>Money spent till now: <strong className="text-white tabular-nums">{inr(sim.saved)}</strong></p>
-          <p>Virtual orders placed: {sim.orders.length}</p>
-        </div>
-      </section>
 
       <div className="flex gap-2">
         <button type="button" className={chip(view === 'shop')} onClick={() => setView('shop')}>Shop</button>
@@ -173,6 +181,7 @@ export function StoreTab({ monthlyBudget, onLogExpense }: Props) {
         </>
       ) : (
         <>
+          <p className="px-1 text-[14px]">Money spent till now: <strong className="tabular-nums">{inr(sim.saved)}</strong></p>
           {sim.orders.length === 0 && <p className={`${card} p-6 text-center text-[#8E8E93]`}>No virtual orders yet. Add something from the shop and check out.</p>}
           {sim.orders.map((o) => (
             <article key={o.date} className={`${card} p-4`}>
@@ -182,6 +191,7 @@ export function StoreTab({ monthlyBudget, onLogExpense }: Props) {
               </div>
               {o.lines.map((l) => <p key={l.id} className="flex justify-between gap-3 text-[14px] py-1"><span>{l.emoji} {l.name} × {l.qty}</span><span className="tabular-nums">{inr(l.price * l.qty)}</span></p>)}
               <p className="flex justify-between font-bold border-t border-black/10 dark:border-white/10 pt-2"><span>Total</span><span>{inr(o.total)}</span></p>
+              <Tracking date={o.date} />
               {logButtons(o)}
             </article>
           ))}
@@ -227,7 +237,10 @@ export function StoreTab({ monthlyBudget, onLogExpense }: Props) {
                 <p className="flex justify-between"><span>Free Express Delivery</span><span>₹0</span></p>
                 <p className="flex justify-between text-[20px] font-bold pt-1"><span>Grand Total</span><span>{inr(total)}</span></p>
               </div>
-              <button type="button" className={primary} onClick={pay}>Pay with Unlimited Wallet</button>
+              <label className="block text-[14px] font-semibold">Delivery address
+                <textarea rows={2} maxLength={200} value={address.text} onChange={(e) => setAddress({ text: e.target.value })} placeholder="Any address, real or imaginary" className={`${field} py-3 mt-1 font-normal`} />
+              </label>
+              <button type="button" disabled={!address.text.trim()} className={`${primary} disabled:opacity-40`} onClick={pay}>Pay with Unlimited Wallet</button>
               <button type="button" className="w-full min-h-[44px] text-[14px] font-semibold text-[#FF3B30]" onClick={() => sim.cart.forEach((l) => sim.removeLine(l.id))}>Clear cart</button>
             </>
           )}
@@ -251,7 +264,7 @@ export function StoreTab({ monthlyBudget, onLogExpense }: Props) {
           )}
           {product.note && <p className="text-[14px] break-words">{product.note}</p>}
           <p className="text-[14px]">Free virtual delivery. No real money is charged.</p>
-          <div className="flex gap-2">
+          <div className="sticky bottom-0 -mx-5 px-5 py-3 flex gap-2 bg-white dark:bg-[#1C1C1E] border-t border-black/10 dark:border-white/10">
             <button type="button" className="flex-1 min-h-[52px] rounded-[16px] bg-[#F2F2F7] dark:bg-[#2C2C2E] font-semibold" onClick={() => { sim.changeQty(product, 1); setProduct(null); }}>Add to cart</button>
             <button type="button" className={`${primary} flex-1`} onClick={() => { if (!sim.cart.some((l) => l.id === product.id)) sim.changeQty(product, 1); setProduct(null); setCartOpen(true); }}>Buy now</button>
           </div>
