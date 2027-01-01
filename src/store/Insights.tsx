@@ -4,8 +4,8 @@ import type { useSimStore } from './useSimStore';
 
 const inr = (n: number) => formatCurrency(n, 'INR');
 const card = 'rounded-[20px] bg-white dark:bg-[#1C1C1E] p-4';
-const field = 'w-full min-h-[48px] rounded-[14px] bg-[#F2F2F7] dark:bg-[#2C2C2E] px-4 text-[16px]';
-const action = 'flex-1 min-h-[44px] rounded-[12px] bg-[#F2F2F7] dark:bg-[#2C2C2E] text-[13px] font-semibold';
+const field = 'w-full min-h-[48px] rounded-[14px] bg-[#FDEAF0] dark:bg-[#2C2C2E] px-4 text-[16px]';
+const action = 'flex-1 min-h-[44px] rounded-[12px] bg-[#FDEAF0] dark:bg-[#2C2C2E] text-[13px] font-semibold';
 
 type Props = { sim: ReturnType<typeof useSimStore>; onLog: (name: string, price: number, onSaved: () => void) => void };
 
@@ -39,15 +39,15 @@ export function Insights({ sim, onLog }: Props) {
         {goal.target > 0 && !editing ? (
           <>
             <p className="text-[14px] tabular-nums">{inr(goal.progress)} of {inr(goal.target)} ({pct}%)</p>
-            <div role="progressbar" aria-label="Goal progress" aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100} className="h-3 my-2 rounded-full bg-[#F2F2F7] dark:bg-[#2C2C2E] overflow-hidden"><div className="h-full bg-[#10B981]" style={{ width: `${pct}%` }} /></div>
+            <div role="progressbar" aria-label="Goal progress" aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100} className="h-3 my-2 rounded-full bg-[#FDEAF0] dark:bg-[#2C2C2E] overflow-hidden"><div className="h-full bg-[#9D3C62]" style={{ width: `${pct}%` }} /></div>
             <p className="text-[12px] text-[#8E8E93]">Grows only when you skip a wait-list item. It tracks what you didn’t spend; no money is moved.</p>
-            <button type="button" className="min-h-[44px] text-[14px] font-semibold text-[#059669] dark:text-[#30D158]" onClick={() => setEditing(true)}>Edit goal</button>
+            <button type="button" className="min-h-[44px] text-[14px] font-semibold text-[#9D3C62] dark:text-[#F6A5C0]" onClick={() => setEditing(true)}>Edit goal</button>
           </>
         ) : (
           <form onSubmit={saveGoal} className="space-y-2 mt-2">
             <input name="name" required maxLength={40} defaultValue={goal.name} placeholder="Goal, e.g. Goa trip" aria-label="Goal name" className={field} />
             <input name="target" required type="number" min="1" inputMode="decimal" defaultValue={goal.target || ''} placeholder="Target in ₹" aria-label="Target in rupees" className={field} />
-            <button type="submit" className="w-full min-h-[48px] rounded-[14px] bg-[#10B981] text-white font-semibold">Save goal</button>
+            <button type="submit" className="w-full min-h-[48px] rounded-[14px] bg-[#9D3C62] text-white font-semibold">Save goal</button>
           </form>
         )}
       </section>

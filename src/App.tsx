@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { Plus } from 'lucide-react';
+import { Goals } from './components/Goals';
 import { BackupCard } from './components/BackupCard';
 import { BottomTabBar } from './components/BottomTabBar';
 import { BudgetsTab } from './components/BudgetsTab';
@@ -75,6 +76,7 @@ export function App() {
       <main className="mx-auto max-w-md px-4 pt-3 pb-32">
         {activeTab === 'overview' && (
           <OverviewTab
+            goals={<Goals currency={settings.currency} />}
             quickAdd={
               <QuickRepeat
                 currency={settings.currency}
@@ -115,6 +117,7 @@ export function App() {
         )}
 
         {activeTab === 'budgets' && (
+          <>
           <BudgetsTab
             monthKey={monthKey}
             expenses={expenses}
@@ -127,6 +130,7 @@ export function App() {
               updateCategory(catId, { budget: limit })
             }
           />
+          </>
         )}
 
         {activeTab === 'store' && <StoreTab

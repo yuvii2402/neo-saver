@@ -13,6 +13,7 @@ import { NeoDollarLogo } from './NeoDollarLogo';
 
 interface OverviewTabProps {
   quickAdd?: ReactNode;
+  goals?: ReactNode;
   monthKey: string;
   onChangeMonth: (delta: number) => void;
   expenses: Expense[];
@@ -26,6 +27,7 @@ interface OverviewTabProps {
 
 export function OverviewTab({
   quickAdd,
+  goals,
   monthKey,
   onChangeMonth,
   expenses,
@@ -391,6 +393,8 @@ export function OverviewTab({
           </div>
         </section>
       )}
+
+      {goals}
 
       {/* Recent Activity */}
       {monthExpenses.length > 0 && (

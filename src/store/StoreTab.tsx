@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { Check, Minus, Plus, Search, ShoppingCart, Trash2 } from 'lucide-react';
 import { formatCurrency } from '../utils/format';
 import { CATALOG, EMOJI, STORE_CATEGORIES, type Item, type Order } from './catalog';
+import { Extras } from './Extras';
 import { Insights } from './Insights';
 import { Photo } from './Photo';
 import { Sheet } from './Sheet';
@@ -15,7 +16,7 @@ function Price({ i }: { i: Item }) {
   return (
     <p className="flex flex-wrap items-baseline gap-x-1.5 tabular-nums">
       <strong className="text-[16px]">{inr(i.price)}</strong>
-      {off(i) > 0 && <><s className="text-[12px] text-[#8E8E93]">{inr(mrp(i))}</s><span className="text-[12px] font-semibold text-[#059669] dark:text-[#30D158]">{off(i)}% off</span></>}
+      {off(i) > 0 && <><s className="text-[12px] text-[#8E8E93]">{inr(mrp(i))}</s><span className="text-[12px] font-semibold text-[#9D3C62] dark:text-[#F6A5C0]">{off(i)}% off</span></>}
     </p>
   );
 }
@@ -25,16 +26,16 @@ function Tracking({ date }: { date: number }) {
   const mins = (Date.now() - date) / 60000;
   return (
     <ol className="my-2 space-y-1 text-[13px]">
-      {STAGES.map(([name, after]) => <li key={name} className={mins >= after ? 'font-semibold text-[#059669] dark:text-[#30D158]' : 'text-[#8E8E93]'}>{mins >= after ? '●' : '○'} {name}</li>)}
+      {STAGES.map(([name, after]) => <li key={name} className={mins >= after ? 'font-semibold text-[#9D3C62] dark:text-[#F6A5C0]' : 'text-[#8E8E93]'}>{mins >= after ? '●' : '○'} {name}</li>)}
       {mins >= 60 && <li className="font-semibold">Never arriving, it was virtual</li>}
     </ol>
   );
 }
-const card = 'rounded-[20px] bg-white dark:bg-[#1C1C1E]';
-const field = 'w-full min-h-[48px] rounded-[14px] bg-[#F2F2F7] dark:bg-[#2C2C2E] px-4 text-[16px] focus:outline-none focus:ring-2 focus:ring-[#10B981]';
-const primary = 'w-full min-h-[52px] rounded-[16px] bg-[#10B981] dark:bg-[#30D158] text-white dark:text-[#052E16] font-semibold active:scale-[0.98] transition-transform';
-const link = 'min-h-[44px] px-3 text-[14px] font-semibold text-[#059669] dark:text-[#30D158]';
-const square = 'w-11 h-11 shrink-0 flex items-center justify-center rounded-full bg-[#F2F2F7] dark:bg-[#2C2C2E]';
+const card = 'rounded-[24px] bg-white dark:bg-[#1C1C1E]';
+const field = 'w-full min-h-[48px] rounded-[14px] bg-[#FDEAF0] dark:bg-[#2C2C2E] px-4 text-[16px] focus:outline-none focus:ring-2 focus:ring-[#9D3C62]';
+const primary = 'w-full min-h-[52px] rounded-[16px] bg-[#9D3C62] dark:bg-[#F6A5C0] text-white dark:text-[#3A0F22] font-semibold active:scale-[0.98] transition-transform';
+const link = 'min-h-[44px] px-3 text-[14px] font-semibold text-[#9D3C62] dark:text-[#F6A5C0]';
+const square = 'w-11 h-11 shrink-0 flex items-center justify-center rounded-full bg-[#FDEAF0] dark:bg-[#2C2C2E]';
 const chip = (on: boolean) => `shrink-0 min-h-[44px] px-4 rounded-full text-[14px] font-semibold ${on ? 'bg-[#1C1C1E] text-white dark:bg-white dark:text-black' : 'bg-white dark:bg-[#1C1C1E]'}`;
 
 type Props = { monthlyBudget: number; onLogExpense: (name: string, price: number, onSaved: () => void) => void };
@@ -103,10 +104,10 @@ export function StoreTab({ monthlyBudget, onLogExpense }: Props) {
   ));
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-4 -mx-2 px-2 py-3 rounded-[28px] bg-[#FFF5F8] dark:bg-transparent">
       <header className="flex items-center justify-between">
         <div>
-          <h1 className="text-[32px] font-bold tracking-tight">Store</h1>
+          <h1 className="text-[34px] font-bold" style={{ fontFamily: '"Playfair Display", Georgia, serif' }}>Store</h1>
           <span className="inline-block rounded-full bg-[#AF52DE]/15 text-[#8944AB] dark:text-[#DA8FFF] px-2.5 py-0.5 text-[12px] font-semibold">Virtual Mode</span>
         </div>
         <button type="button" onClick={() => setCartOpen(true)} aria-label={`Cart, ${count} items`} className={`relative ${card} w-12 h-12 flex items-center justify-center`}>
@@ -130,15 +131,15 @@ export function StoreTab({ monthlyBudget, onLogExpense }: Props) {
           <div className="flex gap-3 overflow-x-auto no-scrollbar">
             {['All', ...STORE_CATEGORIES].map((c, n) => (
               <button key={c} type="button" aria-pressed={filter === c} onClick={() => setFilter(c)} className="w-[68px] shrink-0 flex flex-col items-center gap-1">
-                <span aria-hidden className={`w-14 h-14 rounded-full flex items-center justify-center text-[26px] bg-white dark:bg-[#1C1C1E] ${filter === c ? 'ring-2 ring-[#10B981]' : ''}`}>{n === 0 ? '🛍️' : EMOJI[n - 1]}</span>
+                <span aria-hidden className={`w-14 h-14 rounded-full flex items-center justify-center text-[26px] bg-white dark:bg-[#1C1C1E] ${filter === c ? 'ring-2 ring-[#9D3C62]' : ''}`}>{n === 0 ? '🛍️' : EMOJI[n - 1]}</span>
                 <span className="text-[11px] font-medium leading-tight text-center">{c.split(' & ')[0]}</span>
               </button>
             ))}
           </div>
           {filter === 'All' && !query && (
             <>
-              <div className="rounded-[20px] p-5 text-white bg-[linear-gradient(120deg,#4338CA,#DB2777)]">
-                <p className="text-[22px] font-bold">New Year’s Eve sale</p>
+              <div className="rounded-[28px] p-5 bg-[#F6C1D1] text-[#4A1A2E]">
+                <p className="text-[26px] font-bold leading-tight" style={{ fontFamily: '"Playfair Display", Georgia, serif' }}>New Year, new wishlist</p>
                 <p className="text-[14px]">Extra 10% off with code GUILTFREE</p>
               </div>
               <section className={`${card} p-3`}>
@@ -148,7 +149,7 @@ export function StoreTab({ monthlyBudget, onLogExpense }: Props) {
                     <button key={i.id} type="button" onClick={() => setProduct(i)} className="w-28 shrink-0 text-center">
                       <Photo item={i} className="w-full h-20 rounded-[14px] text-[40px]" />
                       <span className="block truncate text-[12px] mt-1">{i.name}</span>
-                      <span className="block text-[13px] font-bold text-[#059669] dark:text-[#30D158]">{off(i)}% off</span>
+                      <span className="block text-[13px] font-bold text-[#9D3C62] dark:text-[#F6A5C0]">{off(i)}% off</span>
                     </button>
                   ))}
                 </div>
@@ -171,7 +172,7 @@ export function StoreTab({ monthlyBudget, onLogExpense }: Props) {
                 <p className="text-[12px] text-[#8E8E93] break-words">{i.custom ? i.note || 'Your temptation' : `★ ${i.rating}`}</p>
                 <div className="mt-auto"><Price i={i} /></div>
                 <div className="flex gap-2">
-                  <button type="button" onClick={() => sim.changeQty(i, 1)} className="flex-1 min-h-[44px] rounded-[12px] bg-[#10B981]/15 text-[#059669] dark:text-[#30D158] text-[14px] font-semibold active:scale-95 transition-transform">Add to cart</button>
+                  <button type="button" onClick={() => sim.changeQty(i, 1)} className="flex-1 min-h-[44px] rounded-[12px] bg-[#9D3C62]/15 text-[#9D3C62] dark:text-[#F6A5C0] text-[14px] font-semibold active:scale-95 transition-transform">Add to cart</button>
                   {i.custom && <button type="button" aria-label={`Delete ${i.name}`} className={square} onClick={() => sim.deleteCustom(i.id)}><Trash2 className="w-4 h-4" /></button>}
                 </div>
               </article>
@@ -203,7 +204,7 @@ export function StoreTab({ monthlyBudget, onLogExpense }: Props) {
       )}
 
       {count > 0 && (
-        <button type="button" onClick={() => setCartOpen(true)} aria-label={`Open cart, ${count} items`} className="fixed right-5 sm:right-[calc(50%-210px)] bottom-[calc(84px+env(safe-area-inset-bottom,0px))] z-30 w-14 h-14 rounded-full bg-[#10B981] dark:bg-[#30D158] text-white dark:text-[#052E16] shadow-lg flex items-center justify-center active:scale-95 transition-transform animate-scale-in">
+        <button type="button" onClick={() => setCartOpen(true)} aria-label={`Open cart, ${count} items`} className="fixed right-5 sm:right-[calc(50%-210px)] bottom-[calc(84px+env(safe-area-inset-bottom,0px))] z-30 w-14 h-14 rounded-full bg-[#9D3C62] dark:bg-[#F6A5C0] text-white dark:text-[#3A0F22] shadow-lg flex items-center justify-center active:scale-95 transition-transform animate-scale-in">
           <ShoppingCart className="w-6 h-6" />
           <span className="absolute -top-1 -right-1 min-w-6 h-6 px-1 rounded-full bg-[#FF3B30] text-white text-[12px] font-bold flex items-center justify-center">{count}</span>
         </button>
@@ -212,7 +213,7 @@ export function StoreTab({ monthlyBudget, onLogExpense }: Props) {
       {cartOpen && (
         <Sheet title="Your Cart" onClose={processing ? undefined : () => setCartOpen(false)}>
           {sim.cart.length === 0 ? <p className="py-8 text-center text-[#8E8E93]">Your cart is empty.</p> : processing ? (
-            <div role="status" className="py-12 flex flex-col items-center gap-4"><span className="w-12 h-12 rounded-full border-4 border-[#10B981]/25 border-t-[#10B981] animate-spin" />Processing payment…</div>
+            <div role="status" className="py-12 flex flex-col items-center gap-4"><span className="w-12 h-12 rounded-full border-4 border-[#9D3C62]/25 border-t-[#9D3C62] animate-spin" />Processing payment…</div>
           ) : (
             <>
               {sim.cart.map((l) => (
@@ -233,7 +234,7 @@ export function StoreTab({ monthlyBudget, onLogExpense }: Props) {
               {codeMsg && <p className="text-[13px] text-[#8E8E93]">{codeMsg}</p>}
               <div className="space-y-1 text-[15px]">
                 <p className="flex justify-between"><span>Subtotal</span><span>{inr(subtotal)}</span></p>
-                {applied && <p className="flex justify-between text-[#059669]"><span>GUILTFREE</span><span>−{inr(discount)}</span></p>}
+                {applied && <p className="flex justify-between text-[#9D3C62]"><span>GUILTFREE</span><span>−{inr(discount)}</span></p>}
                 <p className="flex justify-between"><span>Free Express Delivery</span><span>₹0</span></p>
                 <p className="flex justify-between text-[20px] font-bold pt-1"><span>Grand Total</span><span>{inr(total)}</span></p>
               </div>
@@ -262,10 +263,11 @@ export function StoreTab({ monthlyBudget, onLogExpense }: Props) {
               <p className="text-[12px] text-[#8E8E93]">Sample listing. Price and rating are illustrative.</p>
             </div>
           )}
+          <Extras key={product.id} item={product} />
           {product.note && <p className="text-[14px] break-words">{product.note}</p>}
           <p className="text-[14px]">Free virtual delivery. No real money is charged.</p>
           <div className="sticky bottom-0 -mx-5 px-5 py-3 flex gap-2 bg-white dark:bg-[#1C1C1E] border-t border-black/10 dark:border-white/10">
-            <button type="button" className="flex-1 min-h-[52px] rounded-[16px] bg-[#F2F2F7] dark:bg-[#2C2C2E] font-semibold" onClick={() => { sim.changeQty(product, 1); setProduct(null); }}>Add to cart</button>
+            <button type="button" className="flex-1 min-h-[52px] rounded-[16px] bg-[#FDEAF0] dark:bg-[#2C2C2E] font-semibold" onClick={() => { sim.changeQty(product, 1); setProduct(null); }}>Add to cart</button>
             <button type="button" className={`${primary} flex-1`} onClick={() => { if (!sim.cart.some((l) => l.id === product.id)) sim.changeQty(product, 1); setProduct(null); setCartOpen(true); }}>Buy now</button>
           </div>
         </Sheet>
@@ -286,14 +288,14 @@ export function StoreTab({ monthlyBudget, onLogExpense }: Props) {
       {receipt && (
         <Sheet title="Order Confirmed!" onClose={() => setReceipt(null)}>
           <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 h-0">
-            {Array.from({ length: 28 }, (_, i) => <span key={i} className="confetti" style={{ left: `${(i * 37) % 100}%`, background: ['#10B981', '#FF9500', '#007AFF', '#FF2D55', '#AF52DE'][i % 5], animationDelay: `${(i % 7) * 0.08}s` }} />)}
+            {Array.from({ length: 28 }, (_, i) => <span key={i} className="confetti" style={{ left: `${(i * 37) % 100}%`, background: ['#9D3C62', '#FF9500', '#007AFF', '#FF2D55', '#AF52DE'][i % 5], animationDelay: `${(i % 7) * 0.08}s` }} />)}
           </div>
-          <div className="mx-auto w-20 h-20 rounded-full bg-[#10B981] text-white flex items-center justify-center animate-pop"><Check className="w-11 h-11 stroke-[3]" /></div>
+          <div className="mx-auto w-20 h-20 rounded-full bg-[#9D3C62] text-white flex items-center justify-center animate-pop"><Check className="w-11 h-11 stroke-[3]" /></div>
           <p className="text-center font-semibold">Order #{receipt.id}</p>
           {receipt.lines.map((l) => <p key={l.id} className="flex justify-between gap-3 text-[14px]"><span>{l.emoji} {l.name} × {l.qty}</span><span>{inr(l.price * l.qty)}</span></p>)}
           <p className="flex justify-between font-bold"><span>Paid virtually</span><span>{inr(receipt.total)}</span></p>
           <p className="text-center text-[14px] text-[#8E8E93]">Estimated delivery: Never, this was a virtual order</p>
-          <p className="text-center">Money spent till now<br /><strong className="text-[28px] text-[#059669] dark:text-[#30D158]">{inr(sim.saved)}</strong></p>
+          <p className="text-center">Money spent till now<br /><strong className="text-[28px] text-[#9D3C62] dark:text-[#F6A5C0]">{inr(sim.saved)}</strong></p>
           <button type="button" className={primary} onClick={() => setReceipt(null)}>Done</button>
           {logButtons(receipt, () => setReceipt(null))}
         </Sheet>
