@@ -401,17 +401,18 @@ export function SettingsTab({
         </div>
       </section>
 
-      {/* iPhone Home Screen Tip */}
+      {/* Home screen tip */}
       <section className="bg-white/70 dark:bg-[#1C1C1E]/70 rounded-[20px] p-4 border border-black/[0.04] dark:border-white/[0.06] flex items-start gap-3">
         <div className="w-10 h-10 rounded-xl bg-[#10B981]/10 text-[#059669] dark:text-[#30D158] flex items-center justify-center shrink-0">
           <Share className="w-5 h-5" />
         </div>
         <div>
           <p className="text-[14px] font-semibold text-[#1C1C1E] dark:text-white">
-            Add to iPhone Home Screen
+            Download app: iPhone / Android
           </p>
           <p className="text-[12px] text-[#8E8E93] mt-0.5 leading-relaxed">
-            In Safari, tap the Share button and choose <strong className="text-[#1C1C1E] dark:text-white">Add to Home Screen</strong> to use Neo Saver full-screen without browser bars.
+            <strong className="text-[#1C1C1E] dark:text-white">iPhone:</strong> open this link in Safari, tap the Share button, then <strong className="text-[#1C1C1E] dark:text-white">Add to Home Screen</strong>.<br />
+            <strong className="text-[#1C1C1E] dark:text-white">Android:</strong> open this link in Chrome, tap the ⋮ menu, then <strong className="text-[#1C1C1E] dark:text-white">Add to Home screen</strong> or <strong className="text-[#1C1C1E] dark:text-white">Install app</strong>.
           </p>
         </div>
       </section>
