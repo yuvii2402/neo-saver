@@ -94,18 +94,21 @@ export function App() {
 
   return (
     <div className="min-h-screen bg-[#F2F2F7] dark:bg-black text-[#1C1C1E] dark:text-white pt-safe">
-      {/* Floating Top-Right Store Portal Button */}
-      <button
-        type="button"
-        onClick={openStore}
-        aria-label="Open Store Sandbox"
-        className="fixed top-3 right-4 sm:right-[calc(50%-210px)] z-30 flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-indigo-500/15 dark:bg-indigo-500/25 text-indigo-600 dark:text-indigo-300 border border-indigo-500/30 backdrop-blur-md shadow-sm text-xs font-semibold hover:scale-105 active:scale-95 transition-transform"
-        style={{ marginTop: 'env(safe-area-inset-top, 0px)' }}
-      >
-        <ShoppingBag className="w-3.5 h-3.5" />
-        Store
-      </button>
-
+     {/* Clean Top Bar for Store Portal Button (no overlap) */}
+      <header className="mx-auto max-w-md px-4 pt-3 flex items-center justify-between">
+        <span className="text-xs font-semibold tracking-wider uppercase text-black/40 dark:text-white/40">
+          Expense Tracker
+        </span>
+        <button
+          type="button"
+          onClick={openStore}
+          aria-label="Open Store Sandbox"
+          className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-indigo-500/15 dark:bg-indigo-500/25 text-indigo-600 dark:text-indigo-300 border border-indigo-500/30 text-xs font-semibold hover:scale-105 active:scale-95 transition-transform"
+        >
+          <ShoppingBag className="w-3.5 h-3.5" />
+          Store
+        </button>
+      </header>
       <main className="mx-auto max-w-md px-4 pt-3 pb-32">
         {activeTab === 'overview' && (
           <OverviewTab
