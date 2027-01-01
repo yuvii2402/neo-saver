@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { SplitsTab, type Draft } from './splits/SplitsTab';
 import { fxEnabled, setFx, hapticLight, hapticMedium, hapticWarning } from './utils/haptics';
-import { Plus } from 'lucide-react';
+import { Plus, ShoppingBag, ArrowLeft } from 'lucide-react';
 import { Goals } from './components/Goals';
 import { BackupCard } from './components/BackupCard';
 import { BottomTabBar } from './components/BottomTabBar';
@@ -35,6 +35,7 @@ export function App() {
   const [activeTab, setActiveTab] = useState<TabId>('overview');
   const [monthKey, setMonthKey] = useState<string>(getCurrentMonthKey);
   const [sheetOpen, setSheetOpen] = useState(false);
+  const [storeOpen, setStoreOpen] = useState(false);
   const [editingExpense, setEditingExpense] = useState<Expense | null>(null);
 
   const [prefill, setPrefill] = useState<{ amount: string; note: string; onSaved: () => void } | null>(null);
@@ -51,8 +52,19 @@ export function App() {
     setSheetOpen(true);
   };
 
+  const openStore = () => {
+    hapticMedium();
+    setStoreOpen(true);
+  };
+
+  const closeStore = () => {
+    hapticLight();
+    setStoreOpen(false);
+  };
+
   const logFromStore = (name: string, price: number, onSaved: () => void) => {
     // Store prices are in rupees, so only fill the amount when the tracker uses INR
+    setStoreOpen(false);
     setPrefill({
       amount: settings.currency === 'INR' ? String(Math.round(price * 100) / 100) : '',
       note: name.slice(0, 60),
@@ -82,6 +94,18 @@ export function App() {
 
   return (
     <div className="min-h-screen bg-[#F2F2F7] dark:bg-black text-[#1C1C1E] dark:text-white pt-safe">
+      {/* Floating Top-Right Store Portal Button */}
+      <button
+        type="button"
+        onClick={openStore}
+        aria-label="Open Store Sandbox"
+        className="fixed top-3 right-4 sm:right-[calc(50%-210px)] z-30 flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-indigo-500/15 dark:bg-indigo-500/25 text-indigo-600 dark:text-indigo-300 border border-indigo-500/30 backdrop-blur-md shadow-sm text-xs font-semibold hover:scale-105 active:scale-95 transition-transform"
+        style={{ marginTop: 'env(safe-area-inset-top, 0px)' }}
+      >
+        <ShoppingBag className="w-3.5 h-3.5" />
+        Store
+      </button>
+
       <main className="mx-auto max-w-md px-4 pt-3 pb-32">
         {activeTab === 'overview' && (
           <OverviewTab
@@ -126,7 +150,6 @@ export function App() {
         )}
 
         {activeTab === 'budgets' && (
-          <>
           <BudgetsTab
             monthKey={monthKey}
             expenses={expenses}
@@ -139,7 +162,6 @@ export function App() {
               updateCategory(catId, { budget: limit })
             }
           />
-          </>
         )}
 
         {activeTab === 'splits' && (
@@ -148,51 +170,92 @@ export function App() {
             draft={draft}
             onDraftDone={() => setDraft(null)}
             onLog={(amount, note, date, categoryId) =>
-              addExpense({ amount, note, date, paymentMethod: 'UPI', categoryId: categoryId ?? (categories.find((c) => c.id === 'other') ?? categories[0]).id }).id
+              addExpense({
+                amount,
+                note,
+                date,
+                paymentMethod: 'UPI',
+                categoryId: categoryId ?? (categories.find((c) => c.id === 'other') ?? categories[0]).id,
+              }).id
             }
             onUnlog={deleteExpense}
           />
         )}
 
-        {activeTab === 'store' && <StoreTab
-            monthlyBudget={settings.currency === 'INR' ? settings.monthlyBudget : 0}
-            onLogExpense={logFromStore}
-          />}
-
         {activeTab === 'settings' && (
           <>
-          <SettingsTab
-            settings={settings}
-            categories={categories}
-            expenseCount={expenses.length}
-            onUpdateSettings={updateSettings}
-            onAddCategory={addCategory}
-            onUpdateCategory={updateCategory}
-            onDeleteCategory={deleteCategory}
-            onExportCSV={exportCSV}
-            onResetAll={resetAllData}
-          />
+            <SettingsTab
+              settings={settings}
+              categories={categories}
+              expenseCount={expenses.length}
+              onUpdateSettings={updateSettings}
+              onAddCategory={addCategory}
+              onUpdateCategory={updateCategory}
+              onDeleteCategory={deleteCategory}
+              onExportCSV={exportCSV}
+              onResetAll={resetAllData}
+            />
             <label className="flex justify-between items-center rounded-[18px] bg-white dark:bg-[#1C1C1E] p-4 my-4 font-semibold">
               Haptics & Animations
-              <input type="checkbox" className="w-6 h-6 accent-[#10B981]" checked={fx} onChange={() => { setFx(!fx); setFxState(!fx); hapticLight(); }} />
+              <input
+                type="checkbox"
+                className="w-6 h-6 accent-[#10B981]"
+                checked={fx}
+                onChange={() => {
+                  setFx(!fx);
+                  setFxState(!fx);
+                  hapticLight();
+                }}
+              />
             </label>
             <BackupCard />
           </>
         )}
       </main>
 
-      {/* Floating Quick Add (+) Button */}
-      {activeTab !== 'store' && activeTab !== 'splits' && (
-      <button
-        type="button"
-        id="quick-add-fab"
-        onClick={openQuickAdd}
-        aria-label="Add Expense"
-        className="fixed right-5 bottom-[84px] sm:right-[calc(50%-210px)] z-30 w-14 h-14 rounded-full bg-[#10B981] dark:bg-[#30D158] text-white dark:text-[#052E16] shadow-lg shadow-[#10B981]/35 flex items-center justify-center hover:scale-105 active:scale-95 transition-transform"
-        style={{ marginBottom: 'env(safe-area-inset-bottom, 0px)' }}
+      {/* Isolated Store Portal Overlay with Circular Reveal Animation */}
+      <div
+        className="fixed inset-0 z-50 bg-[#F2F2F7] dark:bg-black overflow-y-auto transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] pt-safe"
+        style={{
+          clipPath: storeOpen
+            ? 'circle(150% at calc(100% - 44px) 28px)'
+            : 'circle(0% at calc(100% - 44px) 28px)',
+          pointerEvents: storeOpen ? 'auto' : 'none',
+        }}
       >
-        <Plus className="w-7 h-7 stroke-[2.5]" />
-      </button>
+        <div className="mx-auto max-w-md px-4 pt-3 pb-16">
+          <div className="flex items-center justify-between mb-3">
+            <span className="text-xs font-semibold uppercase tracking-wider text-indigo-500 dark:text-indigo-400">
+              Sandbox Mode
+            </span>
+            <button
+              type="button"
+              onClick={closeStore}
+              className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white dark:bg-[#1C1C1E] border border-black/10 dark:border-white/10 text-xs font-semibold shadow-sm active:scale-95 transition-transform"
+            >
+              <ArrowLeft className="w-3.5 h-3.5" />
+              Back to Tracker
+            </button>
+          </div>
+          <StoreTab
+            monthlyBudget={settings.currency === 'INR' ? settings.monthlyBudget : 0}
+            onLogExpense={logFromStore}
+          />
+        </div>
+      </div>
+
+      {/* Floating Quick Add (+) Button */}
+      {!storeOpen && activeTab !== 'splits' && (
+        <button
+          type="button"
+          id="quick-add-fab"
+          onClick={openQuickAdd}
+          aria-label="Add Expense"
+          className="fixed right-5 bottom-[84px] sm:right-[calc(50%-210px)] z-30 w-14 h-14 rounded-full bg-[#10B981] dark:bg-[#30D158] text-white dark:text-[#052E16] shadow-lg shadow-[#10B981]/35 flex items-center justify-center hover:scale-105 active:scale-95 transition-transform"
+          style={{ marginBottom: 'env(safe-area-inset-bottom, 0px)' }}
+        >
+          <Plus className="w-7 h-7 stroke-[2.5]" />
+        </button>
       )}
 
       <BottomTabBar activeTab={activeTab} onSelectTab={selectTab} />
