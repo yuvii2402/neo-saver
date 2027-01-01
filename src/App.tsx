@@ -1,4 +1,6 @@
 import { useState } from 'react';
+import { SplitsTab, type Draft } from './splits/SplitsTab';
+import { fxEnabled, setFx, hapticLight, hapticMedium, hapticWarning } from './utils/haptics';
 import { Plus } from 'lucide-react';
 import { Goals } from './components/Goals';
 import { BackupCard } from './components/BackupCard';
@@ -37,7 +39,13 @@ export function App() {
 
   const [prefill, setPrefill] = useState<{ amount: string; note: string; onSaved: () => void } | null>(null);
 
+  const [draft, setDraft] = useState<Draft | null>(null);
+  const [fx, setFxState] = useState(() => { setFx(fxEnabled()); return fxEnabled(); });
+  const selectTab = (tab: TabId) => { hapticLight(); setActiveTab(tab); };
+  const removeExpense = (id: string) => { hapticWarning(); deleteExpense(id); };
+
   const openQuickAdd = () => {
+    hapticLight();
     setPrefill(null);
     setEditingExpense(null);
     setSheetOpen(true);
@@ -63,6 +71,7 @@ export function App() {
     data: Omit<Expense, 'id' | 'createdAt'>,
     existingId?: string
   ) => {
+    hapticMedium();
     if (existingId) {
       updateExpense(existingId, data);
     } else {
@@ -112,7 +121,7 @@ export function App() {
             categories={categories}
             currency={settings.currency}
             onEditExpense={openEditExpense}
-            onDeleteExpense={deleteExpense}
+            onDeleteExpense={removeExpense}
           />
         )}
 
@@ -133,6 +142,18 @@ export function App() {
           </>
         )}
 
+        {activeTab === 'splits' && (
+          <SplitsTab
+            currency={settings.currency}
+            draft={draft}
+            onDraftDone={() => setDraft(null)}
+            onLog={(amount, note, date, categoryId) =>
+              addExpense({ amount, note, date, paymentMethod: 'UPI', categoryId: categoryId ?? (categories.find((c) => c.id === 'other') ?? categories[0]).id }).id
+            }
+            onUnlog={deleteExpense}
+          />
+        )}
+
         {activeTab === 'store' && <StoreTab
             monthlyBudget={settings.currency === 'INR' ? settings.monthlyBudget : 0}
             onLogExpense={logFromStore}
@@ -151,13 +172,17 @@ export function App() {
             onExportCSV={exportCSV}
             onResetAll={resetAllData}
           />
+            <label className="flex justify-between items-center rounded-[18px] bg-white dark:bg-[#1C1C1E] p-4 my-4 font-semibold">
+              Haptics & Animations
+              <input type="checkbox" className="w-6 h-6 accent-[#10B981]" checked={fx} onChange={() => { setFx(!fx); setFxState(!fx); hapticLight(); }} />
+            </label>
             <BackupCard />
           </>
         )}
       </main>
 
       {/* Floating Quick Add (+) Button */}
-      {activeTab !== 'store' && (
+      {activeTab !== 'store' && activeTab !== 'splits' && (
       <button
         type="button"
         id="quick-add-fab"
@@ -170,7 +195,7 @@ export function App() {
       </button>
       )}
 
-      <BottomTabBar activeTab={activeTab} onSelectTab={setActiveTab} />
+      <BottomTabBar activeTab={activeTab} onSelectTab={selectTab} />
 
       <ExpenseSheet
         isOpen={sheetOpen}
@@ -180,7 +205,12 @@ export function App() {
         prefill={prefill}
         onClose={() => setSheetOpen(false)}
         onSave={handleSaveExpense}
-        onDelete={deleteExpense}
+        onDelete={removeExpense}
+        onSplit={(d) => {
+          setDraft({ ...d, onSaved: prefill?.onSaved });
+          setSheetOpen(false);
+          setActiveTab('splits');
+        }}
       />
     </div>
   );

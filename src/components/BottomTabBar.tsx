@@ -1,4 +1,4 @@
-import { LayoutGrid, ListOrdered, PieChart, Settings, ShoppingBag } from 'lucide-react';
+import { LayoutGrid, ListOrdered, PieChart, Settings, ShoppingBag, Users } from 'lucide-react';
 import type { TabId } from '../types/expense';
 
 interface BottomTabBarProps {
@@ -10,6 +10,7 @@ const TABS: { id: TabId; label: string; icon: typeof LayoutGrid }[] = [
   { id: 'overview', label: 'Overview', icon: LayoutGrid },
   { id: 'transactions', label: 'Transactions', icon: ListOrdered },
   { id: 'budgets', label: 'Budgets', icon: PieChart },
+  { id: 'splits', label: 'Splits', icon: Users },
   { id: 'store', label: 'Store', icon: ShoppingBag },
   { id: 'settings', label: 'Settings', icon: Settings },
 ];
@@ -20,7 +21,7 @@ export function BottomTabBar({ activeTab, onSelectTab }: BottomTabBarProps) {
       aria-label="Primary Navigation"
       className="fixed bottom-0 inset-x-0 z-30 border-t border-black/[0.08] dark:border-white/[0.1] bg-white/85 dark:bg-[#1C1C1E]/85 backdrop-blur-xl pb-safe"
     >
-      <div className="mx-auto max-w-md flex items-center justify-around px-2 pt-1.5 pb-1">
+      <div className="mx-auto max-w-md flex items-center justify-around px-1 pt-1.5 pb-1">
         {TABS.map(({ id, label, icon: Icon }) => {
           const isActive = activeTab === id;
           return (
@@ -36,7 +37,7 @@ export function BottomTabBar({ activeTab, onSelectTab }: BottomTabBarProps) {
               }`}
             >
               <Icon className={`w-[22px] h-[22px] ${isActive ? 'stroke-[2.3]' : 'stroke-[1.8]'}`} />
-              <span className={`text-[11px] leading-tight tracking-tight ${isActive ? 'font-semibold' : 'font-medium'}`}>
+              <span className={`text-[10px] leading-tight tracking-tighter ${isActive ? 'font-semibold' : 'font-medium'}`}>
                 {label}
               </span>
             </button>

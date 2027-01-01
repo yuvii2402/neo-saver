@@ -1,7 +1,7 @@
 import { useState, type ChangeEvent } from 'react';
 
-const isOurs = (k: string) => k.startsWith('spendly_') || k.startsWith('sim_');
-const OBJECTS = ['spendly_settings_v1', 'sim_goal', 'sim_address'];
+const isOurs = (k: string) => k.startsWith('spendly_') || k.startsWith('sim_') || k === 'expense_tracker_splits_v1';
+const OBJECTS = ['spendly_settings_v1', 'sim_goal', 'sim_address', 'expense_tracker_splits_v1'];
 
 export function BackupCard() {
   const [message, setMessage] = useState('');

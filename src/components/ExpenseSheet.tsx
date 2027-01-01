@@ -5,6 +5,7 @@ import { getCurrencySymbol, getTodayISO } from '../utils/format';
 import { CategoryIcon } from './CategoryIcon';
 
 interface ExpenseSheetProps {
+  onSplit: (d: { amount: string; title: string; date: string; categoryId: string }) => void;
   isOpen: boolean;
   editingExpense: Expense | null;
   categories: Category[];
@@ -25,6 +26,7 @@ export function ExpenseSheet({
   prefill,
   onClose,
   onSave,
+  onSplit,
   onDelete,
 }: ExpenseSheetProps) {
   const [amountStr, setAmountStr] = useState('');
@@ -262,6 +264,12 @@ export function ExpenseSheet({
             >
               {editingExpense ? 'Save Changes' : 'Add Expense'}
             </button>
+
+            {!editingExpense && (
+              <button type="button" onClick={() => onSplit({ amount: amountStr, title: note, date, categoryId })} className="w-full min-h-[44px] text-[15px] font-semibold text-[#059669] dark:text-[#30D158]">
+                Split this expense
+              </button>
+            )}
 
             {editingExpense && !confirmDelete && (
               <button
