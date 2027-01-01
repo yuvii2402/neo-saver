@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import { AlertTriangle, ChevronLeft, ChevronRight, Plus, Wallet } from 'lucide-react';
 import type { AppSettings, Category, Expense } from '../types/expense';
 import {
@@ -11,6 +12,7 @@ import { CategoryIcon } from './CategoryIcon';
 import { NeoDollarLogo } from './NeoDollarLogo';
 
 interface OverviewTabProps {
+  quickAdd?: ReactNode;
   monthKey: string;
   onChangeMonth: (delta: number) => void;
   expenses: Expense[];
@@ -23,6 +25,7 @@ interface OverviewTabProps {
 }
 
 export function OverviewTab({
+  quickAdd,
   monthKey,
   onChangeMonth,
   expenses,
@@ -279,6 +282,8 @@ export function OverviewTab({
           </div>
         </div>
       </section>
+
+      {quickAdd}
 
       {/* Empty State Onboarding */}
       {expenses.length === 0 && (

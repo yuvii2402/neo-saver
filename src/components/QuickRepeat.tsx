@@ -47,18 +47,16 @@ export function QuickRepeat({ currency, onAdd, onUndo }: Props) {
   };
 
   return (
-    <section className="mb-4 rounded-[20px] bg-white dark:bg-[#1C1C1E] p-4">
-      <div className="flex items-center justify-between">
-        <h2 className="font-bold">One-tap add</h2>
-        <button type="button" className="min-h-[44px] px-2 text-[14px] font-semibold text-[#059669] dark:text-[#30D158]" onClick={() => setEditing(!editing)}>{editing ? 'Done' : 'Edit'}</button>
-      </div>
-      <div className="grid grid-cols-2 gap-2">
+    <section aria-label="One-tap add">
+      <div className="flex gap-1.5 overflow-x-auto no-scrollbar rounded-full bg-white dark:bg-[#1C1C1E] p-1.5 border border-black/[0.04] dark:border-white/[0.06]">
         {items.map((q) => (
-          <button key={q.id} type="button" onClick={() => (editing ? setItems((l) => l.filter((x) => x.id !== q.id)) : tap(q))} className="min-h-[56px] rounded-[14px] bg-[#F2F2F7] dark:bg-[#2C2C2E] px-3 text-left active:scale-95 transition-transform">
-            <span className="block text-[14px] font-semibold">{q.emoji} {q.label}</span>
-            <span className={`block text-[13px] ${editing ? 'text-[#FF3B30]' : 'text-[#8E8E93]'}`}>{editing ? 'Tap to remove' : formatCurrency(q.amount, currency)}</span>
+          <button key={q.id} type="button" aria-label={editing ? `Remove ${q.label}` : `Add ${q.label}, ${formatCurrency(q.amount, currency)}`} onClick={() => (editing ? setItems((l) => l.filter((x) => x.id !== q.id)) : tap(q))} className="shrink-0 min-h-[44px] rounded-full bg-[#F2F2F7] dark:bg-[#2C2C2E] px-3 flex items-center gap-1.5 text-[13px] active:scale-90 transition-transform">
+            <span className="text-[18px]">{q.emoji}</span>
+            <span className="font-medium">{q.label}</span>
+            <span className={editing ? 'text-[#FF3B30] font-bold' : 'text-[#8E8E93]'}>{editing ? '✕' : formatCurrency(q.amount, currency)}</span>
           </button>
         ))}
+        <button type="button" onClick={() => setEditing(!editing)} aria-label={editing ? 'Done editing' : 'Edit one-tap buttons'} className="shrink-0 min-h-[44px] min-w-[44px] rounded-full px-2 text-[14px] font-semibold text-[#059669] dark:text-[#30D158]">{editing ? 'Done' : '✎'}</button>
       </div>
       {editing && (
         <form onSubmit={addButton} className="flex gap-2 mt-3">

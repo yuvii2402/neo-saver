@@ -74,23 +74,24 @@ export function App() {
     <div className="min-h-screen bg-[#F2F2F7] dark:bg-black text-[#1C1C1E] dark:text-white pt-safe">
       <main className="mx-auto max-w-md px-4 pt-3 pb-32">
         {activeTab === 'overview' && (
-          <>
-          <QuickRepeat
-            currency={settings.currency}
-            onAdd={(label, amount) => {
-              // Record under today and show the current month
-              setMonthKey(getCurrentMonthKey());
-              return addExpense({
-                amount,
-                note: label,
-                date: getTodayISO(),
-                paymentMethod: 'UPI',
-                categoryId: (categories.find((c) => c.id === 'food') ?? categories[0]).id,
-              }).id;
-            }}
-            onUndo={deleteExpense}
-          />
           <OverviewTab
+            quickAdd={
+              <QuickRepeat
+                currency={settings.currency}
+                onAdd={(label, amount) => {
+                  // Record under today and show the current month
+                  setMonthKey(getCurrentMonthKey());
+                  return addExpense({
+                    amount,
+                    note: label,
+                    date: getTodayISO(),
+                    paymentMethod: 'UPI',
+                    categoryId: (categories.find((c) => c.id === 'food') ?? categories[0]).id,
+                  }).id;
+                }}
+                onUndo={deleteExpense}
+              />
+            }
             monthKey={monthKey}
             onChangeMonth={(delta) => setMonthKey((m) => shiftMonth(m, delta))}
             expenses={expenses}
@@ -101,7 +102,6 @@ export function App() {
             onViewAllTransactions={() => setActiveTab('transactions')}
             onViewBudgets={() => setActiveTab('budgets')}
           />
-          </>
         )}
 
         {activeTab === 'transactions' && (
