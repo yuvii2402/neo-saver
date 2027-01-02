@@ -94,21 +94,18 @@ export function App() {
 
   return (
     <div className="min-h-screen bg-[#F2F2F7] dark:bg-black text-[#1C1C1E] dark:text-white pt-safe">
-     {/* Clean Top Bar for Store Portal Button (no overlap) */}
-      <header className="mx-auto max-w-md px-4 pt-3 flex items-center justify-between">
-        <span className="text-xs font-semibold tracking-wider uppercase text-black/40 dark:text-white/40">
-          Expense Tracker
-        </span>
+      {/* Shop icon, top right */}
+      <header className="mx-auto max-w-md px-4 pt-3 flex justify-end">
         <button
           type="button"
           onClick={openStore}
-          aria-label="Open Store Sandbox"
-          className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-indigo-500/15 dark:bg-indigo-500/25 text-indigo-600 dark:text-indigo-300 border border-indigo-500/30 text-xs font-semibold hover:scale-105 active:scale-95 transition-transform"
+          aria-label="Open Store"
+          className="w-10 h-10 flex items-center justify-center rounded-full bg-indigo-500/15 dark:bg-indigo-500/25 text-indigo-600 dark:text-indigo-300 active:scale-95 transition-transform"
         >
-          <ShoppingBag className="w-3.5 h-3.5" />
-          Store
+          <ShoppingBag className="w-5 h-5" />
         </button>
       </header>
+
       <main className="mx-auto max-w-md px-4 pt-3 pb-32">
         {activeTab === 'overview' && (
           <OverviewTab
@@ -221,8 +218,8 @@ export function App() {
         className="fixed inset-0 z-50 bg-[#F2F2F7] dark:bg-black overflow-y-auto transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] pt-safe"
         style={{
           clipPath: storeOpen
-            ? 'circle(150% at calc(100% - 44px) 28px)'
-            : 'circle(0% at calc(100% - 44px) 28px)',
+            ? 'circle(150% at min(100% - 36px, 50% + 188px) calc(env(safe-area-inset-top, 0px) + 32px))'
+            : 'circle(0% at min(100% - 36px, 50% + 188px) calc(env(safe-area-inset-top, 0px) + 32px))',
           pointerEvents: storeOpen ? 'auto' : 'none',
         }}
       >
@@ -283,3 +280,4 @@ export function App() {
 }
 
 export default App;
+
